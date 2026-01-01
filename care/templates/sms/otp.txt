@@ -1,0 +1,1 @@
+Kode OTP Selaras Anda: {{ code }}. Jangan bagikan kode ini kepada siapa pun.

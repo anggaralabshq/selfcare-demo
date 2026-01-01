@@ -1,0 +1,7 @@
+{% extends "care/base.html" %}
+{% block title %}Refund gagal - Selaras Mobile{% endblock %}
+{% block content %}
+<h1>Refund gagal</h1>
+<p class="error" role="alert">{{ message }}</p>
+<p><a class="btn secondary" href="/orders/{{ order.id }}">Kembali ke pesanan</a></p>
+{% endblock %}

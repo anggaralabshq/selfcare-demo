@@ -1,0 +1,20 @@
+{% extends "care/base.html" %}
+{% load money %}
+{% block title %}Paket - Selaras Mobile{% endblock %}
+{% block content %}
+<h1>Paket</h1>
+{% if phone %}<p class="muted">Masuk sebagai {{ phone }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/packages/buy">
+  {% csrf_token %}
+  {% for p in packages %}
+  <div class="card">
+    <label><input type="checkbox" name="package" value="{{ p.name }}"> <strong>{{ p.name }}</strong> <span class="price">{{ p.price|rupiah }}</span></label>
+    <div class="muted">{{ p.description }}</div>
+  </div>
+  {% endfor %}
+  <label for="promo">Kode promo</label>
+  <input id="promo" name="promo" type="text" placeholder="HEMAT15">
+  <p><button class="btn" type="submit">Beli</button></p>
+</form>
+{% endblock %}

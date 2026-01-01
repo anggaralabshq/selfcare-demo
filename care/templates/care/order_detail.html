@@ -1,0 +1,30 @@
+{% extends "care/base.html" %}
+{% load money %}
+{% block title %}Pesanan #{{ order.id }} - Selaras Mobile{% endblock %}
+{% block content %}
+<h1>Pesanan #{{ order.id }}</h1>
+<table>
+  {% for item in order.items.all %}
+  <tr>
+    <td>{{ item.name }}</td>
+    <td>{{ item.price|rupiah }}</td>
+    <td>
+      {% if item.id in refunded %}
+        <span class="muted">Sudah direfund</span>
+      {% else %}
+        <form method="post" action="/orders/{{ order.id }}/refund/{{ item.id }}">{% csrf_token %}<button class="btn secondary" type="submit">Refund</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+<p>Subtotal: {{ order.subtotal|rupiah }}</p>
+{% if order.discount %}<p>Promo {{ order.promo }}: -{{ order.discount|rupiah }}</p>{% endif %}
+<p><strong>Total: {{ order.total|rupiah }}</strong></p>
+{% if order.refunds.all %}
+<h2>Refund</h2>
+<ul id="refunds">
+  {% for r in order.refunds.all %}<li>{{ r.item.name }}: {{ r.amount|rupiah }}</li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

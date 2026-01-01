@@ -1,0 +1,11 @@
+{% extends "care/base.html" %}
+{% load money %}
+{% block title %}Pesanan - Selaras Mobile{% endblock %}
+{% block content %}
+<h1>Pesanan</h1>
+{% for o in orders %}
+<div class="card"><a href="/orders/{{ o.id }}">Pesanan #{{ o.id }}</a> <span class="muted">{{ o.items.count }} paket, total {{ o.total|rupiah }}</span></div>
+{% empty %}
+<p class="muted">Belum ada pesanan.</p>
+{% endfor %}
+{% endblock %}

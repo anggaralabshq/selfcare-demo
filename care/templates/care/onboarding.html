@@ -1,0 +1,32 @@
+{% extends "care/base.html" %}
+{% block title %}Mulai - Selaras Mobile{% endblock %}
+{% block head %}
+<style>
+  .progress { color: var(--muted); margin-bottom: 4px; }
+  .step-actions { margin-top: 20px; }
+</style>
+{% endblock %}
+{% block content %}
+<p class="progress">Langkah {{ step }} dari {{ total }}</p>
+{% if step == 1 %}
+  <h1>Selamat datang di Selaras</h1>
+  <p>Kelola paket, pesanan, dan refund Anda dalam satu tempat.</p>
+{% elif step == 2 %}
+  <h1>Pilih nomor utama</h1>
+  <p>Nomor ini dipakai untuk masuk dan menerima SMS konfirmasi.</p>
+{% elif step == 3 %}
+  <h1>Aktifkan notifikasi</h1>
+  <p>Kami mengirim notifikasi saat paket hampir habis atau refund selesai diproses.</p>
+  <label><input type="checkbox" name="notify" checked> Kirim notifikasi ke perangkat ini</label>
+{% else %}
+  <h1>Semua siap</h1>
+  <p>Akun Anda sudah aktif.</p>
+{% endif %}
+<div class="step-actions">
+{% if is_last %}
+  <a class="btn" href="/packages">Lihat paket</a>
+{% else %}
+  <form method="get" action="/onboarding/{{ next }}"><button class="btn next" id="next-step" type="submit">Lanjut</button></form>
+{% endif %}
+</div>
+{% endblock %}
