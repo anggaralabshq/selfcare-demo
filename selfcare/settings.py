@@ -12,6 +12,9 @@ ALLOWED_HOSTS = ["*"]
 DEMO_MODE = os.environ.get("DEMO_MODE") == "1"
 SEED_API = os.environ.get("SEED_API") == "1"
 
+# Signs the short-lived download links of the order history export.
+EXPORT_SIGNING_KEY = "selaras-demo-export-key-000000-not-a-real-secret"
+
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",

@@ -3,6 +3,11 @@
 {% block title %}Pesanan - Selaras Mobile{% endblock %}
 {% block content %}
 <h1>Pesanan</h1>
+<form class="card" method="get" action="/orders/export">
+  <label for="q">Nama paket (kosongkan untuk semua)</label>
+  <input type="text" id="q" name="q">
+  <p><button class="btn secondary" type="submit">Unduh CSV</button></p>
+</form>
 {% for o in orders %}
 <div class="card"><a href="/orders/{{ o.id }}">Pesanan #{{ o.id }}</a> <span class="muted">{{ o.items.count }} paket, total {{ o.total|rupiah }}</span></div>
 {% empty %}
