@@ -10,4 +10,4 @@ def send_sms(phone: str, template: str, **context) -> SmsMessage:
 
 
 def notify_refund(order, item, refund) -> SmsMessage:
-    return send_sms(order.phone, "refund", amount=refund.amount, item=item.name)
+    return send_sms(order.phone, "refund", refund=refund, item=item.name)
