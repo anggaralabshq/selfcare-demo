@@ -15,4 +15,5 @@ urlpatterns = [
     path("onboarding/<int:step>", views.onboarding, name="onboarding"),
     path("api/test/orders", views.api_create_order),
     path("api/orders/<int:order_id>", views.api_order),
+    path("api/orders/<int:order_id>/refunds", views.api_refund),
 ]
