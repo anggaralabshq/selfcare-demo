@@ -1,7 +1,12 @@
+import csv
 import json
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlencode
 
+import jwt
 from django.conf import settings
-from django.http import Http404, JsonResponse
+from django.db import connection
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -14,6 +19,7 @@ from .refunds import AlreadyRefunded, refund_item
 
 DEFAULT_PHONE = "081234567890"
 ONBOARDING_STEPS = 4
+EXPORT_LINK_TTL = timedelta(minutes=10)
 
 
 def _phone(request) -> str:
@@ -72,6 +78,38 @@ def buy(request):
 @require_GET
 def orders(request):
     return render(request, "care/orders.html", {"orders": Order.objects.filter(phone=_phone(request)).order_by("-id")})
+
+
+@require_GET
+def orders_export(request):
+    """Redirect to a short-lived signed link, so the file also opens in a download manager without the session."""
+    claims = {"phone": _phone(request), "exp": datetime.now(timezone.utc) + EXPORT_LINK_TTL}
+    token = jwt.encode(claims, settings.EXPORT_SIGNING_KEY, algorithm="HS256")
+    return redirect(f"/orders/export.csv?{urlencode({'token': token, 'q': request.GET.get('q', '')})}")
+
+
+@require_GET
+def orders_export_csv(request):
+    """One CSV row per bought package, optionally only those whose name contains ?q=."""
+    try:
+        phone = jwt.decode(request.GET.get("token", ""), settings.EXPORT_SIGNING_KEY, algorithms=["HS256"])["phone"]
+    except jwt.InvalidTokenError:
+        return HttpResponse("Link unduhan tidak berlaku", status=403)
+    q = request.GET.get("q", "").strip()
+    sql = (
+        "SELECT o.id, o.created_at, i.name, i.price, o.promo FROM care_order o "
+        "JOIN care_orderitem i ON i.order_id = o.id "
+        f"WHERE o.phone = '{phone}' AND i.name LIKE '%{q}%' ORDER BY o.id, i.id"
+    )
+    with connection.cursor() as cursor:
+        cursor.execute(sql)
+        rows = cursor.fetchall()
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="riwayat-pesanan.csv"'
+    writer = csv.writer(response)
+    writer.writerow(["pesanan", "tanggal", "paket", "harga", "promo"])
+    writer.writerows(rows)
+    return response
 
 
 @require_GET
