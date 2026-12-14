@@ -13,6 +13,8 @@ class AlreadyRefunded(Exception):
 
 def promo_share(order: Order, item: OrderItem) -> int:
     """The part of the order discount that belongs to `item`, rounded half up to whole rupiah."""
+    if not order.discount:
+        return 0
     subtotal = order.subtotal
     if subtotal == 0:
         return 0
