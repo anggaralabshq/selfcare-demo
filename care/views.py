@@ -8,9 +8,10 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from . import login as otp_login
 from .catalog import PACKAGES
-from .models import Order, OrderItem, SmsMessage
+from .models import Order, OrderItem, Refund, SmsMessage
 from .orders import OrderError, create_order
-from .refunds import AlreadyRefunded, refund_item
+from .refunds import AlreadyRefunded, promo_share, refund_item
+from .sms import notify_refund
 
 DEFAULT_PHONE = "081234567890"
 ONBOARDING_STEPS = 4
@@ -90,6 +91,29 @@ def refund(request, order_id, item_id):
     except AlreadyRefunded:
         return render(request, "care/refund_error.html", {"order": order, "message": "Item sudah direfund"}, status=409)
     return redirect("order_detail", order_id=order.id)
+
+
+@csrf_exempt
+@require_POST
+def api_refund(request, order_id):
+    """Partner refund API: refund one item of an order of the signed-in customer.
+
+    Body: {"item": "<package name>"}. The refund is the price minus the promo share, as on the web page.
+
+    200 {"status": "ok", "refund": <rupiah>}
+    409 {"status": "refused", ...} when the item was already refunded
+    404 for an unknown order or item
+    """
+    try:
+        name = json.loads(request.body).get("item")
+    except (ValueError, AttributeError):  # not JSON, or not an object
+        return JsonResponse({"status": "refused", "error": "Body must be a JSON object"}, status=400)
+    order = get_object_or_404(Order, pk=order_id, phone=_phone(request))
+    item = order.items.filter(name=name).first()
+    amount = item.price - promo_share(order, item)
+    refund = Refund.objects.create(order=order, item=item, amount=amount)
+    notify_refund(order, item, refund)
+    return JsonResponse({"status": "ok", "refund": refund.amount})
 
 
 @require_GET
