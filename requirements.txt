@@ -1,0 +1,2 @@
+# Pinned runtime versions for the app image.
+PyJWT==2.3.0
