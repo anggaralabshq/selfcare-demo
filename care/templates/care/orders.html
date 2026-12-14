@@ -2,7 +2,7 @@
 {% load money %}
 {% block title %}Pesanan - Selaras Mobile{% endblock %}
 {% block content %}
-<h1>Pesanan</h1>
+<h1>Pesanan Saya</h1>
 {% for o in orders %}
 <div class="card"><a href="/orders/{{ o.id }}">Pesanan #{{ o.id }}</a> <span class="muted">{{ o.items.count }} paket, total {{ o.total|rupiah }}</span></div>
 {% empty %}
