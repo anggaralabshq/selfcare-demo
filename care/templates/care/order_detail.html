@@ -4,10 +4,11 @@
 {% block content %}
 <h1>Pesanan #{{ order.id }}</h1>
 <table>
-  {% for item in order.items.all %}
+  {% for item in items %}
   <tr>
     <td>{{ item.name }}</td>
     <td>{{ item.price|rupiah }}</td>
+    <td class="muted">Perkiraan refund {{ item.estimate|rupiah }}</td>
     <td>
       {% if item.id in refunded %}
         <span class="muted">Sudah direfund</span>

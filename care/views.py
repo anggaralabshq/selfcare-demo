@@ -10,7 +10,7 @@ from . import login as otp_login
 from .catalog import PACKAGES
 from .models import Order, OrderItem, SmsMessage
 from .orders import OrderError, create_order
-from .refunds import AlreadyRefunded, refund_item
+from .refunds import AlreadyRefunded, refund_item, promo_share
 
 DEFAULT_PHONE = "081234567890"
 ONBOARDING_STEPS = 4
@@ -78,7 +78,10 @@ def orders(request):
 def order_detail(request, order_id):
     order = get_object_or_404(Order, pk=order_id)
     refunded = set(order.refunds.values_list("item_id", flat=True))
-    return render(request, "care/order_detail.html", {"order": order, "refunded": refunded})
+    items = list(order.items.all())
+    for item in items:
+        item.estimate = item.price - promo_share(order, item)
+    return render(request, "care/order_detail.html", {"order": order, "items": items, "refunded": refunded})
 
 
 @require_POST
