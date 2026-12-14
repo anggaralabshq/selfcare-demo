@@ -19,12 +19,12 @@ def promo_share(order: Order, item: OrderItem) -> int:
     return (2 * order.discount * item.price + subtotal) // (2 * subtotal)
 
 
-def already_refunded(order: Order, item: OrderItem) -> bool:
-    return Refund.objects.filter(order=order, item=item).exists()
+def already_refunded(order_id: int, item_id: int) -> bool:
+    return Refund.objects.filter(order_id=order_id, item_id=item_id).exists()
 
 
 def refund_item(order: Order, item: OrderItem) -> Refund:
-    if already_refunded(order, item):
+    if already_refunded(order.pk, item.pk):
         raise AlreadyRefunded(item.name)
     refund = Refund.objects.create(order=order, item=item, amount=item.price - promo_share(order, item))
     notify_refund(order, item, refund)
