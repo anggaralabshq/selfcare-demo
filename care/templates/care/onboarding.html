@@ -4,9 +4,16 @@
 <style>
   .progress { color: var(--muted); margin-bottom: 4px; }
   .step-actions { margin-top: 20px; }
+  .swipe-hint { display: none; color: var(--muted); }
+  /* Small phones: the notification step continues with a swipe instead of the button. */
+  @media (max-width: 419px) {
+    .step-3 .step-actions .next { display: none; }
+    .step-3 .swipe-hint { display: block; }
+  }
 </style>
 {% endblock %}
 {% block content %}
+<div class="step step-{{ step }}">
 <p class="progress">Langkah {{ step }} dari {{ total }}</p>
 {% if step == 1 %}
   <h1>Selamat datang di Selaras</h1>
@@ -18,6 +25,7 @@
   <h1>Aktifkan notifikasi</h1>
   <p>Kami mengirim notifikasi saat paket hampir habis atau refund selesai diproses.</p>
   <label><input type="checkbox" name="notify" checked> Kirim notifikasi ke perangkat ini</label>
+  <p class="swipe-hint">Geser ke kiri untuk melanjutkan</p>
 {% else %}
   <h1>Semua siap</h1>
   <p>Akun Anda sudah aktif.</p>
@@ -29,4 +37,16 @@
   <form method="get" action="/onboarding/{{ next }}"><button class="btn next" id="next-step" type="submit">Lanjut</button></form>
 {% endif %}
 </div>
+</div>
+{% if step == 3 %}
+<script>
+  // Safari shows its own notification permission prompt, so this step is redundant there.
+  (function () {
+    var ua = navigator.userAgent;
+    if (/Safari/.test(ua) && !/Chrome/.test(ua)) {
+      location.replace("/onboarding/4");
+    }
+  })();
+</script>
+{% endif %}
 {% endblock %}
