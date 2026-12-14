@@ -3,6 +3,7 @@
 {% block title %}Paket - Selaras Mobile{% endblock %}
 {% block content %}
 <h1>Paket</h1>
+<p class="muted">Pembelian memakai pulsa. Saldo kurang? Lakukan top-up pulsa terlebih dahulu.</p>
 {% if phone %}<p class="muted">Masuk sebagai {{ phone }}</p>{% endif %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <form method="post" action="/packages/buy">
