@@ -12,7 +12,6 @@ class Package:
 PACKAGES = [
     Package("Paket Data 10GB", 50_000, "10 GB kuota internet, berlaku 30 hari"),
     Package("Paket Roaming Asia", 35_000, "Roaming 12 negara Asia, berlaku 3 hari"),
-    Package("Paket Roaming Asia 7 Hari", 60_000, "Roaming 12 negara Asia, berlaku 7 hari"),
     Package("Paket SMS 1000", 14_000, "1.000 SMS ke semua operator, berlaku 30 hari"),
 ]
 BY_NAME = {p.name: p for p in PACKAGES}
